@@ -171,7 +171,7 @@ if(ch){await ld('works');await ld('agents');await ld('tomb');await ld('settings'
 if(s==='tomb'){for(const t of D.tomb)if(!rem.some(x=>x.id===t.id&&x.t===t.t))fbPush('tomb',t)}
 else{const m=new Map(rem.map(r=>[r.id,r]));for(const l of D[s].concat(s==='works'?D.trash:[])){const r=m.get(l.id);if(!r||(l.updated||'')>(r.updated||''))fbPush(s,l)}}
 setSy('ok',T('শেষ সিঙ্ক: |Last sync: ')+new Date().toLocaleTimeString())};
-function gs(){if(!window.FB2)return ask(T('Firebase লোড হয়নি, ইন্টারনেট দেখুন।|Firebase not loaded; check internet.'),1);if(FBU)return ask(T('সিঙ্ক চালু ✓ |Sync on ✓ ')+FBU.email,1);FB2.in().catch(e=>ask(T('লগইন হয়নি: |Sign-in failed: ')+(e.code||e),1))}
+function gs(){if(!window.FB2)return ask(T('Firebase লোড হয়নি, ইন্টারনেট দেখুন।|Firebase not loaded; check internet.')+(SY.m?'\n'+SY.m:''),1);if(FBU)return ask(T('সিঙ্ক চালু ✓ |Sync on ✓ ')+FBU.email,1);FB2.in().catch(e=>ask(T('লগইন হয়নি: |Sign-in failed: ')+(e.code||e),1))}
 const syBox=()=>`<div class=box><b>☁️ ${T('অটো সিঙ্ক (Firebase)|Auto sync (Firebase)')}</b><p class=m>${FBU?'✅ '+T('চালু: |On: ')+esc(FBU.email)+'. '+T('প্রতিটি পরিবর্তন ফোন ও কম্পিউটারে নিজে থেকে মিলে যায়।|Every change syncs to phone and computer automatically.'):T('লগইন করা নেই।|Not signed in.')}<br>${esc(SY.m)}</p><div class=bar>${FBU?`<button onclick="askOut()">${T('লগআউট|Sign out')}</button>`:`<button class=pr onclick="gs()">${T('Google দিয়ে লগইন|Sign in with Google')}</button>`}</div></div>`;
 function render(k){const N_=view==='home'||view==='backup'?[['home','🏠','হোম|Home'],['backup','💾','ব্যাকআপ|Backup']]:[['home','⬅️','মূল|Main'],['adh','🪪','আধার|Aadhaar'],['works','📋','কাজ|Work'],['agents','🧑‍💼','এজেন্ট|Agents']];
 $('nav').innerHTML=N_.map(([a,i,n])=>`<a class="${a===view?'on':''}" onclick="go('${a}')"><span>${i}</span>${T(n)}</a>`).join('');
@@ -181,12 +181,14 @@ try{db=await idb();await ld('works');await ld('agents');await ld('tomb');await l
 try{claude.use('downloads').then(x=>DL=x)}catch(e){}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});setSy('off');})();
 </script><script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
-import{getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut}from"https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
-import{getFirestore,collection,doc,setDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
-const app=initializeApp(window.FBCFG),au=getAuth(app),fs=getFirestore(app);let un=[];
+(async()=>{try{
+const B="https://www.gstatic.com/firebasejs/13.3.0/";
+const[{initializeApp},{getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut},{getFirestore,collection,doc,setDoc,onSnapshot}]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
+const cfg=window.FBCFG||{apiKey:"AIzaSyDFYpJNM-j0CExDYs61Qdg6ljD9okQCyas",authDomain:"rz-cyber-cafe-ec0c9.firebaseapp.com",projectId:"rz-cyber-cafe-ec0c9",storageBucket:"rz-cyber-cafe-ec0c9.firebasestorage.app",messagingSenderId:"107539515257",appId:"1:107539515257:web:ebcb6384701ad349d251a8"};
+const app=initializeApp(cfg),au=getAuth(app),fs=getFirestore(app);let un=[];
 window.FB2={in:()=>signInWithPopup(au,new GoogleAuthProvider()),out:()=>signOut(au),push:(s,r)=>setDoc(doc(fs,'shops','main',s,r.id),r)};
 onAuthStateChanged(au,u=>{un.forEach(f=>f());un=[];window.fbAuth(u);
 if(u)['works','agents','tomb','settings'].forEach(s=>un.push(onSnapshot(collection(fs,'shops','main',s),sn=>window.fbSnap(s,sn.docs.map(d=>d.data())),e=>window.fbErr(e.code))))});
+}catch(e){window.fbErr&&window.fbErr('Firebase load: '+(e&&e.message||e))}})();
 </script>
 </body></html>
